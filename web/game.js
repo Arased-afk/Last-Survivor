@@ -351,12 +351,23 @@ function loop(){
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 async function start(){
- makeIsland();
- await Promise.all([loadSoldier(),loadBattlefieldPOI()]);
- spawn();
- events();
- $('game').classList.add('ready');
- setTimeout(()=>{$('loading').classList.add('done');},450);
- updateHUD();minimapDraw();loop();
+ let stage='creating terrain';
+ try{
+  makeIsland();
+  stage='loading operator model';
+  // External models are optional: never let a blocked CDN prevent the match from starting.
+  await Promise.race([loadSoldier(),new Promise(resolve=>setTimeout(()=>resolve(null),6500))]);
+  stage='spawning match';
+  spawn();
+  stage='binding controls';
+  events();
+  $('game').classList.add('ready');
+  setTimeout(()=>{$('loading').classList.add('done');},450);
+  updateHUD();minimapDraw();loop();
+ }catch(err){
+  console.error('Last Survivor init failed at '+stage,err);
+  $('loading').querySelector('.load-sub').textContent='ERROR: '+stage+' — '+(err?.message||String(err));
+  $('loading').classList.add('error');
+ }
 }
-start().catch(err=>{console.error(err);$('loading').querySelector('.load-sub').textContent='Could not initialize 3D scene';});
+start();

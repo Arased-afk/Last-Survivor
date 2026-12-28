@@ -1,24 +1,28 @@
-# LAST SURVIVOR — Browser build
+# LAST SURVIVOR — Browser game
 
-This is the first browser-playable direction for the project, separate from the earlier Godot experiment.
+An original, single-player battle royale built with Three.js. The browser build uses a procedural island and locally generated operator models; it does not download character or environment models.
 
 ## Run
-Serve the repository's `web/` directory from any static web host. The page loads Three.js as an ES module and a rigged, textured soldier model from the model provider.
+
+Serve this directory from a static web server and open `index.html`. Three.js is loaded from jsDelivr, so an internet connection is required.
 
 ## Controls
+
 - WASD — move
-- Mouse — rotate camera (click the scene to lock pointer)
+- Mouse — look (click the scene to lock the pointer)
 - Left mouse — fire
 - Right mouse — aim
 - Shift — sprint
 - R — reload
-- E — collect nearby supply
-- Touch devices — on-screen movement and action controls
+- E — collect nearby supplies
+- Touch devices — on-screen movement and action controls; use the fullscreen button for landscape play
 
-## Current prototype scope
-- Procedural island terrain, roads, small settlements, trees and rocks
-- Third-person camera and animated soldier model
-- Bot opponents, shooting, health, ammo and pickups
-- Closing safe zone, minimap and match end state
+## Game
 
-This is an early playable slice, not a finished PUBG-scale game. The soldier model is provided under the MIT license; retain its license notice when distributing the model. The game uses original code and does not include PUBG's proprietary maps, models, branding or audio.
+- Procedural terrain, roads, settlements, trees and rocks
+- Third-person combat with cover-aware shots and bot opponents that fight each other
+- A 35-second safe-zone warning, followed by a shrinking zone and a final circle
+- A minimap, health/ammo HUD, supplies and match-end screen
+- Reduced pixel density, no antialiasing or real-time shadows, and instanced vegetation on low-power/mobile devices
+
+This is a playable independent project, not a PUBG copy or a finished large-scale online game. Maps, characters, code and branding are original to this project.

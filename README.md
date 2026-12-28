@@ -1,19 +1,17 @@
 # LAST SURVIVOR
 
-A third-person, single-player Battle Royale prototype built for Godot 4.7.2.
+An original third-person battle royale project with a browser-playable version and an experimental Godot build.
 
-## Current foundation
-- Procedural 3D island environment with stylized vegetation and rocks.
-- Third-person player controller and mouse camera.
-- AI opponents that pursue and attack the player.
-- Hitscan shooting, health, and elimination.
-- Loot pickups and a shrinking safe zone.
-- Basic match HUD and win/lose state.
+## Play in a browser
 
-## Run
+Serve the `web/` directory from any static web host and open `index.html`. The browser build includes mobile touch controls and automatically reduces rendering cost on low-power devices. See [`web/README.md`](web/README.md) for controls and details.
+
+## Godot prototype
+
 Open this repository as a project in Godot 4.7.2 and run the main scene.
 
-## Controls
+### Controls
+
 - WASD — move
 - Mouse — look
 - Left mouse — fire
@@ -24,5 +22,4 @@ Open this repository as a project in Godot 4.7.2 and run the main scene.
 - E — collect nearby loot
 - Esc — release/capture mouse
 
-## Notes
-This is an evolving prototype. The first milestone focuses on a complete playable gameplay loop using original procedural meshes and materials, without requiring downloaded asset packs. Android export and touch controls are separate later milestones; keyboard/mouse play is the current control target.
+The Godot build is an evolving prototype. The browser build is the current mobile-focused playable version. Both use original code and procedural art rather than PUBG's proprietary maps, models, branding or audio.

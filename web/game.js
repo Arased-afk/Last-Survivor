@@ -183,6 +183,7 @@ function setupActor(model,isPlayer=false){
  return {root,visual,mixer,actions,isPlayer,health:100,alive:true,fire:0,walkPhase:0,ammo:30};
 }
 function addWeapon(actor){
+ if(soldierTemplate)return; // Imported operators already carry their own weapon and gear.
  const gun=new THREE.Group();gun.position.set(.34,1.25,-.26);actor.root.add(gun);
  const receiver=new THREE.Mesh(new THREE.BoxGeometry(.16,.18,.62),mat(0x252b29,.52,.65));gun.add(receiver);
  const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.48,10),mat(0x111615,.38,.8));barrel.rotation.x=Math.PI/2;barrel.position.z=-.48;gun.add(barrel);
@@ -194,7 +195,7 @@ function actorAt(x,z,isPlayer=false){
  const actor=setupActor(soldierTemplate,isPlayer);actor.root.position.set(x,heightAt(x,z),z);addWeapon(actor);return actor;
 }
 function loadSoldier(){
- const urls=['https://models.codelove.in/models/military-male-03.glb','https://mint.gg/free-3d-models/download/low-poly-soldier.glb'];
+ const urls=['https://models.codelove.in/models/military-male-03.glb','https://cdn.3dassets.dev/assets/28249/v1/model.glb','https://mint.gg/free-3d-models/download/low-poly-soldier.glb'];
  return new Promise(resolve=>{
   const next=i=>{if(i>=urls.length){resolve(null);return;}loader.load(urls[i],g=>{soldierTemplate=g;resolve(g);},undefined,()=>next(i+1));};
   next(0);

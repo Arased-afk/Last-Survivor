@@ -114,12 +114,7 @@ public class SurvivorBootstrap : MonoBehaviour
         controller.height = 1.85f;
         controller.radius = .38f;
         controller.center = new Vector3(0,.92f,0);
-        var torso = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        torso.name = "Temporary placeholder body";
-        torso.transform.SetParent(player.transform);
-        torso.transform.localPosition = new Vector3(0,1,0);
-        torso.transform.localScale = new Vector3(.72f,.92f,.48f);
-        Object.Destroy(torso.GetComponent<Collider>());
+        // Player body intentionally omitted until a proper rigged character asset is integrated; no primitive capsule/cylinder placeholder.
         var cameraRoot = new GameObject("Camera Pivot");
         cameraRoot.transform.SetParent(player.transform);
         cameraRoot.transform.localPosition = new Vector3(0,1.55f,0);

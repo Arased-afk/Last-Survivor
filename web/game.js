@@ -4,8 +4,8 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $ = id => document.getElementById(id);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9bb3b1);
-scene.fog = new THREE.FogExp2(0x9bb3b1, 0.0018);
+scene.background = new THREE.Color(0x9ebbd0);
+scene.fog = new THREE.FogExp2(0x9ebbd0, 0.00135);
 const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.1, 1200);
 const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
 renderer.domElement.className = 'webgl';
@@ -18,8 +18,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 document.body.appendChild(renderer.domElement);
 
-const hemi = new THREE.HemisphereLight(0xd9e8e8, 0x49513a, 1.75); scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffe5bd, 3.0);
+const hemi = new THREE.HemisphereLight(0xdce8f2, 0x3b4934, 2.05); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffedcf, 3.25);
 sun.position.set(-170,260,120); sun.castShadow = true;
 sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-180; sun.shadow.camera.right=180; sun.shadow.camera.top=180; sun.shadow.camera.bottom=-180;
@@ -31,7 +31,7 @@ const clock=new THREE.Clock();
 const loader=new GLTFLoader();
 const raycaster=new THREE.Raycaster();
 const keys={};
-let player, playerMixer, playerActions={}, soldierTemplate=null;
+let player, playerMixer, playerActions={}, soldierTemplate=null, poiLoaded=false;
 let yaw=0, pitch=-0.18, cameraDistance=5.4, aim=false, firing=false, reloading=false;
 let health=100, ammo=30, reserve=120, alive=13, elapsed=0, zoneRadius=180, zoneElapsed=0;
 let gameOver=false, lastShot=0, reloadUntil=0, hitFlash=0, toastTimer=0;
@@ -57,7 +57,7 @@ function makeTerrain(){
   const edge=Math.max(Math.abs(x),Math.abs(z))/(HALF);
   const h=heightAt(x,z)-Math.max(0,edge-.72)*24;
   positions.push(x,h,z);
-  const c=new THREE.Color().setHSL(.27+noise(x*1.8,z*1.8)*.018,.22+Math.max(0,noise(x,z))*.035,.32+noise(x*1.2,z*1.2)*.045);
+  const c=new THREE.Color().setHSL(.255+noise(x*1.8,z*1.8)*.025,.34+Math.max(0,noise(x,z))*.06,.34+noise(x*1.2,z*1.2)*.055);
   colors.push(c.r,c.g,c.b);
   if(ix<n&&iz<n){const a=iz*(n+1)+ix,b=a+1,c0=a+n+1,d=c0+1;indices.push(a,c0,b,b,c0,d);}
  }
@@ -107,13 +107,15 @@ function buildHouse(x,z,scale=1){
 }
 function makeTree(x,z,s=1){
  const group=new THREE.Group();group.position.set(x,heightAt(x,z),z);group.rotation.y=rng(0,Math.PI*2);group.scale.setScalar(s);scene.add(group);
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.24,.42,4.2,9),mats.wood);trunk.position.y=2.1;trunk.castShadow=true;group.add(trunk);
- for(let i=0;i<5;i++){
-  const y=3.0+i*.65,rad=2.3-i*.27;
-  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(rad,2),i%2?mats.foliage:mats.pine);
-  crown.position.set(rng(-.22,.22),y,rng(-.22,.22));crown.scale.set(1,.9+rng(-.08,.12),1);crown.castShadow=true;group.add(crown);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,4.5,12),mats.wood);trunk.position.y=2.25;trunk.castShadow=true;group.add(trunk);
+ // Dense, rounded multi-lobed canopy with smooth shading and natural variation.
+ const leafMats=[mat(0x294c35,1),mat(0x345a3b,1),mat(0x3d6340,1),mat(0x25452f,1)];
+ for(let i=0;i<9;i++){
+  const y=3.4+i*.39,rad=(2.05-i*.105)*rng(.86,1.12);
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(rad,22,16),leafMats[i%leafMats.length]);
+  crown.position.set(rng(-.38,.38),y,rng(-.38,.38));crown.scale.set(rng(.82,1.05),rng(.72,1.08),rng(.82,1.05));crown.castShadow=true;crown.receiveShadow=true;group.add(crown);
  }
- obstacles.push({x,z,r:.8*s});
+ obstacles.push({x,z,r:.9*s});
 }
 function makeRock(x,z,s=1){
  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1.4,2),mats.rock);
@@ -192,11 +194,19 @@ function actorAt(x,z,isPlayer=false){
  const actor=setupActor(soldierTemplate,isPlayer);actor.root.position.set(x,heightAt(x,z),z);addWeapon(actor);return actor;
 }
 function loadSoldier(){
- const url='https://models.codelove.in/models/military-male-03.glb';
- return new Promise(resolve=>loader.load(url,g=>{soldierTemplate=g;resolve(g);},undefined,()=>resolve(null)));
+ const urls=['https://models.codelove.in/models/military-male-03.glb','https://mint.gg/free-3d-models/download/low-poly-soldier.glb'];
+ return new Promise(resolve=>{
+  const next=i=>{if(i>=urls.length){resolve(null);return;}loader.load(urls[i],g=>{soldierTemplate=g;resolve(g);},undefined,()=>next(i+1));};
+  next(0);
+ });
+}
+function loadBattlefieldPOI(){
+ return new Promise(resolve=>loader.load('https://cdn.3dassets.dev/assets/28276/v1/model.glb',g=>{
+  const poi=g.scene;poi.position.set(-28,-heightAt(-28,-10),-10);poi.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.58,o.material.roughness??.8);}}});scene.add(poi);poiLoaded=true;resolve(true);
+ },undefined,()=>resolve(false)));
 }
 function spawn(){
- player=actorAt(0,0,true);camera.position.set(0,3,6);
+ player=actorAt(8,0,true);camera.position.set(8,3,6);
  for(let i=0;i<12;i++){
   const a=rng(0,Math.PI*2),r=rng(55,155),x=Math.cos(a)*r,z=Math.sin(a)*r;
   const bot=actorAt(x,z,false);bot.root.rotation.y=rng(0,Math.PI*2);bots.push(bot);
@@ -314,7 +324,9 @@ function bindTouch(){
  const stop=()=>{stickActive=false;touchMove={x:0,y:0};knob.style.transform='';};stick.addEventListener('pointerup',stop);stick.addEventListener('pointercancel',stop);
  $('touch-fire').addEventListener('pointerdown',()=>firing=true);$('touch-fire').addEventListener('pointerup',()=>firing=false);$('touch-fire').addEventListener('pointercancel',()=>firing=false);
  $('touch-aim').addEventListener('pointerdown',()=>{aim=true;updateCameraAim();});$('touch-aim').addEventListener('pointerup',()=>{aim=false;updateCameraAim();});
- $('touch-reload').addEventListener('click',reload);$('touch-loot').addEventListener('click',collect);\n const endLook=()=>lookActive=false;look.addEventListener('pointerup',endLook);look.addEventListener('pointercancel',endLook);\n $('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch(e){showToast('FULLSCREEN NOT AVAILABLE');}});
+ $('touch-reload').addEventListener('click',reload);$('touch-loot').addEventListener('click',collect);
+ const endLook=()=>lookActive=false;look.addEventListener('pointerup',endLook);look.addEventListener('pointercancel',endLook);
+ $('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch(e){showToast('FULLSCREEN NOT AVAILABLE');}});
 }
 function events(){
  addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reload();if(e.code==='KeyE')collect();if(e.code==='Space')e.preventDefault();});
@@ -339,7 +351,7 @@ function loop(){
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 async function start(){
  makeIsland();
- await loadSoldier();
+ await Promise.all([loadSoldier(),loadBattlefieldPOI()]);
  spawn();
  events();
  $('game').classList.add('ready');

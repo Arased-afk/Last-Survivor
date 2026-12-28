@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#101916">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
   <title>LAST SURVIVOR — Battle Royale</title>
   <link rel="stylesheet" href="./style.css">
   <script type="importmap">
@@ -27,7 +31,9 @@
     <div id="bottom-right"><div id="weapon-name">ASSAULT RIFLE</div><div class="ammo"><b id="ammo">30</b><span>/</span><span id="reserve">120</span></div><div class="weapon-hint">R — RELOAD</div></div>
     <div id="help">WASD MOVE&nbsp; • &nbsp;SHIFT SPRINT&nbsp; • &nbsp;LMB FIRE&nbsp; • &nbsp;RMB AIM&nbsp; • &nbsp;R RELOAD&nbsp; • &nbsp;E LOOT</div>
     <div id="map-frame"><canvas id="minimap" width="180" height="180"></canvas><div class="map-caption">ISLAND • SECTOR 04</div></div>
-    <button id="fullscreen" aria-label="Полный экран">⛶</button>\n    <div id="mobile-controls">\n      <div id="look-zone" aria-label="Поворот камеры"></div>
+    <button id="fullscreen" aria-label="Полный экран">⛶</button>
+    <div id="mobile-controls">
+      <div id="look-zone" aria-label="Поворот камеры"></div>
       <div id="stick"><div id="stick-knob"></div></div>
       <div class="mobile-actions"><button id="touch-aim">AIM</button><button id="touch-fire">FIRE</button><button id="touch-reload">RELOAD</button><button id="touch-loot">LOOT</button></div>
     </div>

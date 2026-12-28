@@ -144,10 +144,33 @@ function makeIsland(){
  }
 }
 function makePlayerModel(){
- const fallback=new THREE.Group();
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.35,1.0,5,10),mat(0x384d45));body.position.y=1.0;fallback.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),mat(0xc3a080));head.position.y=1.78;fallback.add(head);
- return fallback;
+ // Detailed fallback operator: layered gear and articulated silhouette, never a capsule/cylinder mannequin.
+ const root=new THREE.Group();
+ const fabric=mat(0x303b35), fabric2=mat(0x465044), armor=mat(0x202a27,.62,.18), web=mat(0x171d1b,.8), skin=mat(0xb28d70), boot=mat(0x171c1a), lens=new THREE.MeshStandardMaterial({color:0x182d2b,metalness:.35,roughness:.22});
+ function ell(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+ function limb(parent,a,b,r1,r2,m){const mid=new THREE.Vector3(...a).add(new THREE.Vector3(...b)).multiplyScalar(.5),dir=new THREE.Vector3(...b).sub(new THREE.Vector3(...a));const o=ell(parent,mid.x,mid.y,mid.z,r1,dir.length()*.57,r2,m);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());return o;}
+ // torso, plate carrier, collar and neck
+ ell(root,0,1.18,0,.43,.57,.25,fabric);ell(root,0,1.22,-.045,.39,.42,.27,armor);
+ ell(root,0,1.53,-.01,.29,.12,.24,fabric2);
+ for(const x of [-.24,.24]){ell(root,x,1.23,-.27,.13,.18,.07,web);ell(root,x,1.02,-.28,.12,.11,.07,fabric2);}
+ // shoulders, arms, elbow pads, gloves
+ for(const side of [-1,1]){ell(root,side*.43,1.48,0,.2,.2,.2,armor);limb(root,[side*.46,1.43,0],[side*.57,1.02,-.12],.13,.14,fabric);ell(root,side*.57,1.02,-.12,.14,.14,.14,armor);limb(root,[side*.57,1.0,-.12],[side*.38,.78,-.34],.105,.11,fabric2);ell(root,side*.38,.77,-.34,.12,.12,.12,web);}
+ // belt, pouches, articulated legs and boots
+ ell(root,0,.72,0,.38,.12,.24,web);
+ for(const side of [-1,1]){ell(root,side*.2,.68,0,.2,.25,.2,fabric);limb(root,[side*.2,.62,0],[side*.22,.28,-.015],.15,.16,fabric);ell(root,side*.22,.28,-.015,.16,.16,.16,fabric2);limb(root,[side*.22,.26,-.015],[side*.22,.12,-.1],.12,.13,boot);ell(root,side*.22,.1,-.18,.15,.1,.27,boot);ell(root,side*.36,.77,-.12,.1,.13,.1,web);}
+ // head, balaclava, helmet, goggles and headset
+ ell(root,0,1.83,0,.22,.27,.2,skin);ell(root,0,1.8,-.12,.2,.22,.1,fabric);
+ ell(root,0,2.02,0,.26,.19,.24,fabric2);ell(root,0,1.99,-.13,.2,.07,.12,armor);
+ ell(root,0,1.87,-.205,.17,.055,.035,lens);
+ for(const x of [-.24,.24])ell(root,x,1.82,0,.055,.09,.08,armor);
+ // radio, backpack and straps
+ ell(root,0,1.2,.28,.3,.43,.17,web);ell(root,.3,1.35,.12,.09,.22,.09,fabric2);
+ const rifle=new THREE.Group();rifle.position.set(.38,1.16,-.34);rifle.rotation.x=.08;
+ const receiver=new THREE.Mesh(new THREE.BoxGeometry(.13,.13,.58),armor);rifle.add(receiver);
+ const barrel=new THREE.Mesh(new THREE.BoxGeometry(.045,.045,.38),web);barrel.position.z=-.45;rifle.add(barrel);
+ const stock=new THREE.Mesh(new THREE.BoxGeometry(.12,.13,.25),fabric2);stock.position.z=.38;rifle.add(stock);
+ const mag=new THREE.Mesh(new THREE.BoxGeometry(.09,.23,.12),web);mag.position.set(0,-.16,-.06);rifle.add(mag);root.add(rifle);
+ return root;
 }
 function setupActor(model,isPlayer=false){
  const root=new THREE.Group();root.position.y=heightAt(root.position.x,root.position.z);scene.add(root);
@@ -280,15 +303,18 @@ function updateZone(dt){
  for(const a of [player,...bots])if(a.alive){const d=Math.hypot(a.root.position.x,a.root.position.z);if(d>zoneRadius)damageActor(a,5*dt);}
 }
 function updateCameraAim(){camera.fov=aim?48:68;camera.updateProjectionMatrix();}
-let touchMove={x:0,y:0},stickActive=false,stickOrigin={x:0,y:0};
+let touchMove={x:0,y:0},stickActive=false,stickOrigin={x:0,y:0},lookActive=false,lookLast={x:0,y:0};
 function bindTouch(){
+ const look=$('look-zone');
+ look.addEventListener('pointerdown',e=>{lookActive=true;look.setPointerCapture(e.pointerId);lookLast={x:e.clientX,y:e.clientY};});
+ look.addEventListener('pointermove',e=>{if(!lookActive)return;const dx=e.clientX-lookLast.x,dy=e.clientY-lookLast.y;lookLast={x:e.clientX,y:e.clientY};yaw-=dx*.006;pitch=clamp(pitch-dy*.004,-.72,.55);});
  const stick=$('stick'),knob=$('stick-knob');
  stick.addEventListener('pointerdown',e=>{stickActive=true;stick.setPointerCapture(e.pointerId);stickOrigin={x:e.clientX,y:e.clientY};});
  stick.addEventListener('pointermove',e=>{if(!stickActive)return;const dx=e.clientX-stickOrigin.x,dy=e.clientY-stickOrigin.y;const len=Math.hypot(dx,dy),k=Math.min(42,len),a=Math.atan2(dy,dx);touchMove={x:Math.cos(a)*k/42,y:Math.sin(a)*k/42};knob.style.transform=`translate(${touchMove.x*38}px,${touchMove.y*38}px)`;});
  const stop=()=>{stickActive=false;touchMove={x:0,y:0};knob.style.transform='';};stick.addEventListener('pointerup',stop);stick.addEventListener('pointercancel',stop);
  $('touch-fire').addEventListener('pointerdown',()=>firing=true);$('touch-fire').addEventListener('pointerup',()=>firing=false);$('touch-fire').addEventListener('pointercancel',()=>firing=false);
  $('touch-aim').addEventListener('pointerdown',()=>{aim=true;updateCameraAim();});$('touch-aim').addEventListener('pointerup',()=>{aim=false;updateCameraAim();});
- $('touch-reload').addEventListener('click',reload);$('touch-loot').addEventListener('click',collect);
+ $('touch-reload').addEventListener('click',reload);$('touch-loot').addEventListener('click',collect);\n const endLook=()=>lookActive=false;look.addEventListener('pointerup',endLook);look.addEventListener('pointercancel',endLook);\n $('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch(e){showToast('FULLSCREEN NOT AVAILABLE');}});
 }
 function events(){
  addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reload();if(e.code==='KeyE')collect();if(e.code==='Space')e.preventDefault();});

@@ -189,8 +189,8 @@ function spawn(){
  }
 }
 function createZone(){
- const ring=new THREE.Mesh(new THREE.TorusGeometry(zoneRadius,.35,8,220),new THREE.MeshBasicMaterial({color:0x7bd7e2,transparent:true,opacity:.8}));
- ring.rotation.x=Math.PI/2;ring.position.y=heightAt(0,0)+.45;scene.add(ring);return ring;
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.003,8,220),new THREE.MeshBasicMaterial({color:0x7bd7e2,transparent:true,opacity:.82}));
+ ring.rotation.x=Math.PI/2;ring.scale.setScalar(zoneRadius);ring.position.y=heightAt(0,0)+.45;scene.add(ring);return ring;
 }
 const zoneRing=createZone();
 function showToast(text){const el=$('toast');el.textContent=text;el.style.opacity='1';toastTimer=2.0;}
@@ -275,7 +275,7 @@ function updateBots(dt){
 }
 function updateZone(dt){
  zoneElapsed+=dt;const p=clamp(zoneElapsed/240,0,1);zoneRadius=180-(180-18)*p;
- zoneRing.geometry.dispose();zoneRing.geometry=new THREE.TorusGeometry(zoneRadius,.35,8,220);
+ zoneRing.scale.setScalar(zoneRadius);
  zoneRing.position.y=heightAt(0,0)+.45;
  for(const a of [player,...bots])if(a.alive){const d=Math.hypot(a.root.position.x,a.root.position.z);if(d>zoneRadius)damageActor(a,5*dt);}
 }

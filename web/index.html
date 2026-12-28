@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#101916">
+  <title>LAST SURVIVOR — Battle Royale</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loading"><div class="load-mark">LS</div><div class="load-title">LAST SURVIVOR</div><div class="load-sub">Preparing battleground…</div><div class="load-track"><i></i></div></div>
+  <div id="game">
+    <div class="topline"><div class="brand">LAST <b>SURVIVOR</b></div><div class="match-tag">SOLO • BATTLE ROYALE</div></div>
+    <div id="stats"><span id="alive">ALIVE&nbsp; 13</span><span id="phase">SAFE ZONE</span><span id="clock">00:00</span></div>
+    <div id="crosshair"><i></i><i></i><i></i><i></i></div>
+    <div id="hitmarker">✕</div>
+    <div id="toast"></div>
+    <div id="bottom-left"><div class="player-label">OPERATOR</div><div class="health-shell"><div id="health-fill"></div></div><div id="health-text">100</div></div>
+    <div id="bottom-right"><div id="weapon-name">ASSAULT RIFLE</div><div class="ammo"><b id="ammo">30</b><span>/</span><span id="reserve">120</span></div><div class="weapon-hint">R — RELOAD</div></div>
+    <div id="help">WASD MOVE&nbsp; • &nbsp;SHIFT SPRINT&nbsp; • &nbsp;LMB FIRE&nbsp; • &nbsp;RMB AIM&nbsp; • &nbsp;R RELOAD&nbsp; • &nbsp;E LOOT</div>
+    <div id="map-frame"><canvas id="minimap" width="180" height="180"></canvas><div class="map-caption">ISLAND • SECTOR 04</div></div>
+    <div id="mobile-controls">
+      <div id="stick"><div id="stick-knob"></div></div>
+      <div class="mobile-actions"><button id="touch-aim">AIM</button><button id="touch-fire">FIRE</button><button id="touch-reload">RELOAD</button><button id="touch-loot">LOOT</button></div>
+    </div>
+    <div id="end-screen" class="hidden"><div class="end-kicker">MATCH COMPLETE</div><div id="end-title">VICTORY</div><div id="end-copy">You are the last survivor.</div><button id="restart">PLAY AGAIN</button></div>
+  </div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

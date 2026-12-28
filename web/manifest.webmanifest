@@ -1,0 +1,10 @@
+{
+  "name": "Last Survivor — Battle Royale",
+  "short_name": "Last Survivor",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#101916",
+  "theme_color": "#101916",
+  "description": "Original mobile battle royale game"
+}
